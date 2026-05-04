@@ -1,0 +1,183 @@
+type UserId = principal;
+type Timestamp = int;
+type SubscriptionStatus = 
+ variant {
+   Active;
+   Expired;
+ };
+type Subscription = 
+ record {
+   adminPaymentMethodNote: opt text;
+   renewalDate: Timestamp;
+   sellerId: UserId;
+   status: SubscriptionStatus;
+ };
+type SellerRequestStatus = 
+ variant {
+   Approved;
+   Pending;
+   Rejected;
+ };
+type SellerRequest = 
+ record {
+   adminNotes: opt text;
+   businessDetails: text;
+   contactInfo: text;
+   description: text;
+   fullName: text;
+   id: nat;
+   idPhotoBackUrl: text;
+   idPhotoFrontUrl: text;
+   phoneNumber: text;
+   "principal": UserId;
+   reviewedAt: opt Timestamp;
+   status: SellerRequestStatus;
+   storeName: text;
+   submittedAt: Timestamp;
+ };
+type Seller = 
+ record {
+   isActive: bool;
+   "principal": UserId;
+   storeName: text;
+ };
+type Role = 
+ variant {
+   Admin;
+   Buyer;
+   Seller;
+ };
+type ReceiptStatus = 
+ variant {
+   Pending;
+   Rejected;
+   Verified;
+ };
+type ProductStatus = 
+ variant {
+   Active;
+   Deleted;
+   Hidden;
+ };
+type Product = 
+ record {
+   category: Category;
+   createdAt: Timestamp;
+   description: text;
+   id: nat;
+   imageUrl: text;
+   isFeatured: bool;
+   paymentMethods: vec text;
+   price: nat;
+   sellerId: UserId;
+   status: ProductStatus;
+   title: text;
+ };
+type PaymentReceipt = 
+ record {
+   adminNotes: opt text;
+   category: Category;
+   id: nat;
+   receiptImageUrl: text;
+   reviewedAt: opt Timestamp;
+   sellerId: UserId;
+   status: ReceiptStatus;
+   submittedAt: Timestamp;
+ };
+type KycStatus = 
+ variant {
+   Approved;
+   Pending;
+   Rejected;
+ };
+type CategoryFees = 
+ record {
+   clothing: nat;
+   electronics: nat;
+   food: nat;
+   realEstate: nat;
+ };
+type Category = 
+ variant {
+   Clothing;
+   Electronics;
+   Food;
+   RealEstate;
+ };
+type BuyerProfile = 
+ record {
+   adminNotes: opt text;
+   fullName: text;
+   id: UserId;
+   idPhotoBackUrl: text;
+   idPhotoFrontUrl: text;
+   kycStatus: KycStatus;
+   phoneNumber: text;
+   reviewedAt: opt Timestamp;
+   submittedAt: Timestamp;
+ };
+type AdminSettings = 
+ record {
+   categoryFees: CategoryFees;
+   marketplaceFeePaymentMethods: vec text;
+   platformFeeDescription: text;
+ };
+type AdminRoleEntry = 
+ record {
+   assignedAt: Timestamp;
+   "principal": UserId;
+   role: AdminRole;
+ };
+type AdminRole = 
+ variant {
+   FinanceAdmin;
+   Moderator;
+   SuperAdmin;
+ };
+service : {
+  addProduct: (title: text, description: text, price: nat, category:
+   Category, imageUrl: text, paymentMethods: vec text) -> (Product);
+  deactivateSeller: (sellerId: UserId, active: bool) -> (bool);
+  deleteProduct: (productId: nat) -> (bool);
+  deleteProductAsAdmin: (productId: nat) -> (bool);
+  editProduct: (productId: nat, title: text, description: text, price: 
+   nat, category: Category, imageUrl: text, paymentMethods: vec text) ->
+   (opt Product);
+  featureProduct: (productId: nat, featured: bool) -> (bool);
+  getAdminRole: ("principal": UserId) -> (opt AdminRole) query;
+  getAdminRoles: () -> (vec AdminRoleEntry) query;
+  getAdminSettings: () -> (AdminSettings) query;
+  getAllSellers: () -> (vec Seller) query;
+  getBuyerProfiles: () -> (vec BuyerProfile) query;
+  getMyBuyerProfile: () -> (opt BuyerProfile) query;
+  getMyPaymentReceipts: () -> (vec PaymentReceipt) query;
+  getMyProducts: () -> (vec Product) query;
+  getMyRole: () -> (opt Role) query;
+  getMySellerRequest: () -> (opt SellerRequest) query;
+  getMySubscription: () -> (opt Subscription) query;
+  getPaymentReceipts: () -> (vec PaymentReceipt) query;
+  getProduct: (productId: nat) -> (opt Product) query;
+  getProducts: (categoryFilter: opt Category) -> (vec Product) query;
+  getSellerRequests: () -> (vec SellerRequest) query;
+  getSubscriptions: () -> (vec Subscription) query;
+  registerBuyer: (fullName: text, phoneNumber: text, idPhotoFrontUrl: 
+   text, idPhotoBackUrl: text) -> ();
+  removeAdminRole: ("principal": UserId) -> ();
+  renewSubscription: (sellerId: UserId, renewalDate: Timestamp,
+   paymentMethodNote: opt text) -> (Subscription);
+  reviewBuyerKyc: (buyerId: UserId, approved: bool, adminNotes: opt text) ->
+   (opt BuyerProfile);
+  reviewPaymentReceipt: (receiptId: nat, status: ReceiptStatus, adminNotes:
+   opt text) -> (opt PaymentReceipt);
+  reviewSellerRequest: (requestId: nat, approved: bool, adminNotes:
+   opt text) -> (opt SellerRequest);
+  searchProducts: (searchTerm: text) -> (vec Product) query;
+  setAdminRole: ("principal": UserId, role: AdminRole) -> ();
+  setAdminSettings: (methods: vec text, categoryFees: CategoryFees,
+   platformFeeDescription: text) -> ();
+  submitPaymentReceipt: (category: Category, receiptImageUrl: text) ->
+   (PaymentReceipt);
+  submitSellerRequest: (fullName: text, phoneNumber: text, storeName: 
+   text, description: text, contactInfo: text, businessDetails: text,
+   idPhotoFrontUrl: text, idPhotoBackUrl: text) -> (SellerRequest);
+}

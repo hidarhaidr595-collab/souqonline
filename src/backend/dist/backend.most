@@ -1,0 +1,293 @@
+// Version: 3.0.0
+type AdminRole__816902808 = {#FinanceAdmin; #Moderator; #SuperAdmin};
+type AdminSettings__848985941 =
+  {
+    categoryFees : CategoryFees__778851624;
+    marketplaceFeePaymentMethods : [Text];
+    platformFeeDescription : Text
+  };
+type BuyerProfile__615259368 =
+  {
+    adminNotes : ?Text;
+    fullName : Text;
+    id : UserId__158757552;
+    idPhotoBackUrl : Text;
+    idPhotoFrontUrl : Text;
+    kycStatus : KycStatus__509642499;
+    phoneNumber : Text;
+    reviewedAt : ?Timestamp__301639476;
+    submittedAt : Timestamp__301639476
+  };
+type CategoryFees__778851624 =
+  {clothing : Nat; electronics : Nat; food : Nat; realEstate : Nat};
+type Category__936342486 = {#Clothing; #Electronics; #Food; #RealEstate};
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type Int__270357528 = Int__616954475;
+type Int__616954475 = Int;
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type KycStatus__509642499 = {#Approved; #Pending; #Rejected};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type List__415060402<T> = List__790383201<T>;
+type List__790383201<T> =
+  {
+    var blockIndex : Nat__490723111;
+    var blocks : [var [var ?T]];
+    var elementIndex : Nat__490723111
+  };
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type OldAdminSettings__589275897 =
+  {
+    marketplaceFeePaymentMethods : [Text];
+    platformFeeDescription : Text;
+    sellerFeePercent : Nat
+  };
+type OldSubscriptionState__636326899 =
+  {
+    var adminSettings : OldAdminSettings__589275897;
+    subscriptions : Map__605269027<UserId__2049225, Subscription__68545750>
+  };
+type PaymentReceipt__910141820 =
+  {
+    adminNotes : ?Text;
+    category : Category__936342486;
+    id : Nat;
+    receiptImageUrl : Text;
+    reviewedAt : ?Timestamp__301639476;
+    sellerId : UserId__158757552;
+    status : ReceiptStatus__466451039;
+    submittedAt : Timestamp__301639476
+  };
+type ProductStatus__594997815 = {#Active; #Deleted; #Hidden};
+type Product__750902660 =
+  {
+    category : Category__936342486;
+    createdAt : Timestamp__301639476;
+    description : Text;
+    id : Nat;
+    imageUrl : Text;
+    isFeatured : Bool;
+    paymentMethods : [Text];
+    price : Nat;
+    sellerId : UserId__158757552;
+    status : ProductStatus__594997815;
+    title : Text
+  };
+type ReceiptStatus__466451039 = {#Pending; #Rejected; #Verified};
+type Role__300349085 = {#Admin; #Buyer; #Seller};
+type SellerRequestStatus__272378307 = {#Approved; #Pending; #Rejected};
+type SellerRequest__344184127 =
+  {
+    adminNotes : ?Text;
+    businessDetails : Text;
+    contactInfo : Text;
+    description : Text;
+    fullName : Text;
+    id : Nat;
+    idPhotoBackUrl : Text;
+    idPhotoFrontUrl : Text;
+    phoneNumber : Text;
+    principal : UserId__158757552;
+    reviewedAt : ?Timestamp__301639476;
+    status : SellerRequestStatus__272378307;
+    storeName : Text;
+    submittedAt : Timestamp__301639476
+  };
+type Seller__185948883 =
+  {isActive : Bool; principal : UserId__158757552; storeName : Text};
+type SubscriptionStatus__273147603 = {#Active; #Expired};
+type Subscription__68545750 =
+  {
+    adminPaymentMethodNote : ?Text;
+    renewalDate : Timestamp__301639476;
+    sellerId : UserId__158757552;
+    status : SubscriptionStatus__273147603
+  };
+type Time__796480547 = Int__270357528;
+type Time__900049286 = Time__796480547;
+type Timestamp__301639476 = Time__900049286;
+type UserId__158757552 = Principal;
+type UserId__2049225 = Principal;
+actor ({
+  stable adminRoleState :
+    {adminRoles : Map__605269027<UserId__158757552, AdminRole__816902808>};
+  stable adminRoles :
+    {
+      var root : Node__46230540<UserId__158757552, AdminRole__816902808>;
+      var size : Nat__490723111
+    };
+  in var adminSettings : OldAdminSettings__589275897;
+  stable buyerProfiles :
+    {
+      var root : Node__46230540<UserId__158757552, BuyerProfile__615259368>;
+      var size : Nat__490723111
+    };
+  stable kycState :
+    {
+      buyerProfiles :
+        Map__605269027<UserId__158757552, BuyerProfile__615259368>
+    };
+  stable kycUserState :
+    {roles : Map__605269027<UserId__158757552, Role__300349085>};
+  stable var nextProductId : Nat;
+  stable var nextReceiptId : Nat;
+  stable var nextSellerRequestId : Nat;
+  stable productSellerState :
+    {
+      var nextRequestId : Nat;
+      requests : List__415060402<SellerRequest__344184127>;
+      sellers : Map__605269027<UserId__158757552, Seller__185948883>
+    };
+  stable productState :
+    {var nextProductId : Nat; products : List__415060402<Product__750902660>};
+  in productSubscriptionState : OldSubscriptionState__636326899;
+  stable productUserState :
+    {roles : Map__605269027<UserId__158757552, Role__300349085>};
+  stable products :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Product__750902660]];
+      var elementIndex : Nat__490723111
+    };
+  stable receiptAdminRoleState :
+    {adminRoles : Map__605269027<UserId__158757552, AdminRole__816902808>};
+  stable receiptState :
+    {
+      var nextReceiptId : Nat;
+      receipts : List__415060402<PaymentReceipt__910141820>
+    };
+  stable receipts :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?PaymentReceipt__910141820]];
+      var elementIndex : Nat__490723111
+    };
+  stable sellerRequests :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?SellerRequest__344184127]];
+      var elementIndex : Nat__490723111
+    };
+  stable sellerState :
+    {
+      var nextRequestId : Nat;
+      requests : List__415060402<SellerRequest__344184127>;
+      sellers : Map__605269027<UserId__158757552, Seller__185948883>
+    };
+  stable sellerUserState :
+    {roles : Map__605269027<UserId__158757552, Role__300349085>};
+  stable sellers :
+    {
+      var root : Node__46230540<UserId__158757552, Seller__185948883>;
+      var size : Nat__490723111
+    };
+  in subscriptionState : OldSubscriptionState__636326899;
+  stable subscriptionUserState :
+    {roles : Map__605269027<UserId__158757552, Role__300349085>};
+  stable subscriptions :
+    {
+      var root : Node__46230540<UserId__158757552, Subscription__68545750>;
+      var size : Nat__490723111
+    };
+  stable userRoles :
+    {
+      var root : Node__46230540<UserId__158757552, Role__300349085>;
+      var size : Nat__490723111
+    };
+  stable userState :
+    {roles : Map__605269027<UserId__158757552, Role__300349085>}
+}, {
+  stable adminRoleState :
+    {adminRoles : Map__605269027<UserId__158757552, AdminRole__816902808>};
+  stable adminRoles :
+    {
+      var root : Node__46230540<UserId__158757552, AdminRole__816902808>;
+      var size : Nat__490723111
+    };
+  stable adminSettingsCell : {var value : AdminSettings__848985941};
+  stable buyerProfiles :
+    {
+      var root : Node__46230540<UserId__158757552, BuyerProfile__615259368>;
+      var size : Nat__490723111
+    };
+  stable kycState :
+    {
+      buyerProfiles :
+        Map__605269027<UserId__158757552, BuyerProfile__615259368>
+    };
+  stable kycUserState :
+    {roles : Map__605269027<UserId__158757552, Role__300349085>};
+  stable var nextProductId : Nat;
+  stable var nextReceiptId : Nat;
+  stable var nextSellerRequestId : Nat;
+  stable productSellerState :
+    {
+      var nextRequestId : Nat;
+      requests : List__415060402<SellerRequest__344184127>;
+      sellers : Map__605269027<UserId__158757552, Seller__185948883>
+    };
+  stable productState :
+    {var nextProductId : Nat; products : List__415060402<Product__750902660>};
+  stable productUserState :
+    {roles : Map__605269027<UserId__158757552, Role__300349085>};
+  stable products :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Product__750902660]];
+      var elementIndex : Nat__490723111
+    };
+  stable receiptAdminRoleState :
+    {adminRoles : Map__605269027<UserId__158757552, AdminRole__816902808>};
+  stable receiptState :
+    {
+      var nextReceiptId : Nat;
+      receipts : List__415060402<PaymentReceipt__910141820>
+    };
+  stable receipts :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?PaymentReceipt__910141820]];
+      var elementIndex : Nat__490723111
+    };
+  stable sellerRequests :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?SellerRequest__344184127]];
+      var elementIndex : Nat__490723111
+    };
+  stable sellerState :
+    {
+      var nextRequestId : Nat;
+      requests : List__415060402<SellerRequest__344184127>;
+      sellers : Map__605269027<UserId__158757552, Seller__185948883>
+    };
+  stable sellerUserState :
+    {roles : Map__605269027<UserId__158757552, Role__300349085>};
+  stable sellers :
+    {
+      var root : Node__46230540<UserId__158757552, Seller__185948883>;
+      var size : Nat__490723111
+    };
+  stable subscriptionUserState :
+    {roles : Map__605269027<UserId__158757552, Role__300349085>};
+  stable subscriptions :
+    {
+      var root : Node__46230540<UserId__158757552, Subscription__68545750>;
+      var size : Nat__490723111
+    };
+  stable userRoles :
+    {
+      var root : Node__46230540<UserId__158757552, Role__300349085>;
+      var size : Nat__490723111
+    };
+  stable userState :
+    {roles : Map__605269027<UserId__158757552, Role__300349085>}
+});

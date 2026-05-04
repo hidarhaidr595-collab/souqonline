@@ -1,0 +1,26 @@
+{
+  "overview": "SouqOnline Admin Dashboard — a separate, linked control panel for managing the SouqOnline marketplace. Includes multi-role admin support (SuperAdmin, Moderator, FinanceAdmin), seller and buyer approval workflows with KYC document review, per-category fee configuration, payment receipt verification, and a real-time statistics overview. Built in Arabic and English with full RTL support.",
+  "features": [
+    "Multi-role admin authentication (SuperAdmin, Moderator, FinanceAdmin)",
+    "Seller onboarding approval with KYC document review",
+    "Buyer registration approval with KYC document review",
+    "Payment receipt management with status tracking (pending/verified/rejected)",
+    "Per-category seller fee configuration",
+    "Payment method management",
+    "Real-time dashboard statistics (pending requests, active sellers, pending receipts)",
+    "User management with search and filter",
+    "Full bilingual support Arabic/English with RTL"
+  ],
+  "category": "productivity",
+  "tags": [
+    "admin",
+    "dashboard",
+    "marketplace",
+    "ecommerce",
+    "arabic",
+    "bilingual",
+    "kyc",
+    "payments"
+  ],
+  "last_updated": "2026-05-03T22:19:19.886Z"
+}
